@@ -2,14 +2,12 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LogIn, LayoutDashboard, Wallet } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { toast } from "sonner";
+import { useConnectWalletContext } from "@/contexts/connectWalletContext";
 
 const Navigation = () => {
   const { isAuthenticated, loading } = useAuth();
-
-  const handleConnectWallet = () => {
-    toast.info("Web3 wallet connection coming soon! Use Demo Login for now.");
-  };
+  const { connectedWallet, isConnectingWallet, openWalletModal } =
+    useConnectWalletContext();
 
   return (
     <nav className="fixed top-0 w-full z-50 glass-effect border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
@@ -20,25 +18,40 @@ const Navigation = () => {
               <span className="text-white font-bold text-lg">C</span>
             </div>
             <span className="text-2xl font-bold text-white">
-              Core<span className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">X</span>
+              Core
+              <span className="bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                X
+              </span>
             </span>
           </Link>
-          
+
           <div className="hidden md:flex items-center space-x-8">
-            <a href="#features" className="text-slate-300 hover:text-white transition-colors">
+            <a
+              href="#features"
+              className="text-slate-300 hover:text-white transition-colors"
+            >
               DeFi Features
             </a>
-            <a href="#stats" className="text-slate-300 hover:text-white transition-colors">
+            <a
+              href="#stats"
+              className="text-slate-300 hover:text-white transition-colors"
+            >
               TVL Stats
             </a>
-            <Link to="/markets" className="text-slate-300 hover:text-white transition-colors">
+            <Link
+              to="/markets"
+              className="text-slate-300 hover:text-white transition-colors"
+            >
               Markets
             </Link>
-            <Link to="/trading" className="text-slate-300 hover:text-white transition-colors">
+            <Link
+              to="/trading"
+              className="text-slate-300 hover:text-white transition-colors"
+            >
               Trade
             </Link>
           </div>
-          
+
           <div className="flex items-center gap-3">
             {isAuthenticated && !loading ? (
               <Link to="/dashboard">
@@ -49,15 +62,23 @@ const Navigation = () => {
               </Link>
             ) : (
               <>
-                <Button 
-                  onClick={handleConnectWallet}
+                <Button
+                  onClick={openWalletModal}
+                  disabled={isConnectingWallet || Boolean(connectedWallet)}
                   className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
                 >
                   <Wallet className="mr-2 h-4 w-4" />
-                  Connect Wallet
+                  {connectedWallet
+                    ? connectedWallet
+                    : isConnectingWallet
+                    ? "Awaiting Wallet Confirmation..."
+                    : "Connect Wallet"}
                 </Button>
                 <Link to="/login">
-                  <Button variant="ghost" className="text-white hover:bg-white/10 hidden sm:flex">
+                  <Button
+                    variant="ghost"
+                    className="text-white hover:bg-white/10 hidden sm:flex"
+                  >
                     <LogIn className="mr-2 h-4 w-4" />
                     Sign In
                   </Button>
